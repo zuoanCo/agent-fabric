@@ -1,0 +1,20 @@
+{
+  "name": "@agent-fabric/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agent Fabric control-plane API",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx watch src/server.ts",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@agent-fabric/protocol": "workspace:*",
+    "@agent-fabric/workspace-resolver": "workspace:*",
+    "fastify": "^5.12.10"
+  }
+}

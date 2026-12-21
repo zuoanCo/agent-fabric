@@ -1,0 +1,105 @@
+{
+  "template": {
+    "apiVersion": "fabric/v1",
+    "kind": "WorkspaceTemplate",
+    "metadata": {
+      "name": "default-coding",
+      "description": "Example employee + project + output workspace template"
+    },
+    "spec": {
+      "mounts": [
+        {
+          "id": "project",
+          "when": [{ "field": "project.id", "op": "exists" }],
+          "source": "project:${project.id}",
+          "target": "/workspace/project",
+          "mode": "rw",
+          "strategy": "overlay",
+          "priority": 100
+        },
+        {
+          "id": "org-skills",
+          "source": "space:org-skills",
+          "target": "/home/agent/skills",
+          "mode": "ro",
+          "strategy": "set",
+          "priority": 200,
+          "key": "skill.name"
+        },
+        {
+          "id": "employee-skills",
+          "when": [{ "field": "employee.id", "op": "exists" }],
+          "source": "employee:${employee.id}/skills",
+          "target": "/home/agent/skills",
+          "mode": "ro",
+          "strategy": "set",
+          "priority": 300,
+          "key": "skill.name"
+        },
+        {
+          "id": "org-mcp",
+          "source": "space:org-mcp",
+          "target": "/home/agent/mcp.json",
+          "mode": "ro",
+          "strategy": "json_merge",
+          "priority": 200
+        },
+        {
+          "id": "employee-mcp",
+          "when": [{ "field": "employee.id", "op": "exists" }],
+          "source": "employee:${employee.id}/mcp.json",
+          "target": "/home/agent/mcp.json",
+          "mode": "ro",
+          "strategy": "json_merge",
+          "priority": 300
+        },
+        {
+          "id": "output",
+          "source": "run:${run.id}/out",
+          "target": "/out",
+          "mode": "rw",
+          "strategy": "replace",
+          "priority": 1000
+        }
+      ]
+    }
+  },
+  "context": {
+    "project": { "id": "prj_01", "labels": ["coding"] },
+    "employee": { "id": "emp_01", "role": "engineer" },
+    "session": { "id": "ses_01" },
+    "run": { "id": "run_01" }
+  },
+  "catalog": {
+    "project:prj_01": {
+      "spaceId": "prj_01",
+      "revision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "kind": "project"
+    },
+    "space:org-skills": {
+      "spaceId": "org-skills",
+      "revision": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+      "kind": "org"
+    },
+    "employee:emp_01/skills": {
+      "spaceId": "emp_01-skills",
+      "revision": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "kind": "employee"
+    },
+    "space:org-mcp": {
+      "spaceId": "org-mcp",
+      "revision": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "kind": "org"
+    },
+    "employee:emp_01/mcp.json": {
+      "spaceId": "emp_01-mcp",
+      "revision": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "kind": "employee"
+    },
+    "run:run_01/out": {
+      "spaceId": "run_01-out",
+      "revision": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "kind": "run"
+    }
+  }
+}
