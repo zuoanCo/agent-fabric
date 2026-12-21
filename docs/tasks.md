@@ -2,7 +2,7 @@
 
 > 版本：v0.1 · 2026-12-18  
 > 状态：`TODO` 未开始 · `DOING` 进行中 · `DONE` 已完成  
-> 关联：[产品设计](product.md) · [路线图](roadmap.md)
+> 关联：[产品设计](product.md) · [路线图](roadmap.md) · [架构原则](architecture-principles.md)
 
 ## 1. P0 任务（当前阶段）
 
@@ -23,7 +23,7 @@
 | PRO-002 | 计划契约 | WorkspacePlan/ResolvedMount/Conflict schema | PRO-001 | 1d | DONE |
 | PRO-003 | 执行契约 | RunSpec/Lease/Capabilities schema | PRO-001 | 1d | DONE |
 | PRO-004 | 产出与事件契约 | ArtifactManifest/EventEnvelope schema | PRO-002 | 1d | DONE |
-| PRO-005 | 规范化摘要 | canonical JSON + sha256 + planId 生成 | FND-001 | 0.5d | DONE |
+| PRO-005 | 规范化摘要 | protocol 纯 canonical JSON + digest 包 SHA-256 + planId 生成 | FND-001 | 0.5d | DONE |
 
 ### 1.3 Workspace Resolver
 
@@ -56,6 +56,15 @@
 | DOC-002 | 开发路线图 | docs/roadmap.md | DONE |
 | DOC-003 | 任务拆解 | docs/tasks.md | DONE |
 | DOC-004 | 架构图与泳道图 | docs/assets/*.png | DONE |
+
+### 1.6 架构与对接基础
+
+| ID | 任务 | 产出 | 依赖 | 估算 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| ARC-001 | 架构原则与边界规范 | docs/architecture-principles.md、依赖规则、反模式 | FND-004 | 1d | DONE |
+| ARC-002 | 自动化边界检查 | scripts/check-boundaries.mjs、CI 门禁 | FND-003 | 1d | DONE |
+| ARC-003 | 协议/摘要解耦 | protocol 无 Node 依赖，digest 独立包 | PRO-005 | 0.5d | DONE |
+| SDK-001 | Harness Adapter SDK | 接口、能力声明、辅助函数与单测 | PRO-003 | 1d | DONE |
 
 ## 2. P1 任务（本地端到端 MVP）
 
@@ -114,6 +123,15 @@
 | OPS-101 | Docker Compose 开发环境 | DATA-001 | 1d | TODO |
 | OPS-102 | Quickstart 与截图 | 多个 | 1d | TODO |
 
+### 2.6 对接体验
+
+| ID | 任务 | 依赖 | 估算 | 状态 |
+| --- | --- | --- | --- | --- |
+| SDK-101 | OpenAPI 文档与类型 SDK | API-104 | 2d | TODO |
+| SDK-102 | 最小接入示例与集成指南 | SDK-101 | 1d | TODO |
+| ADP-101 | Adapter 一致性测试套件 | RUN-102、SDK-001 | 2d | TODO |
+| DX-001 | 错误码与幂等约定测试 | API-106 | 1d | TODO |
+
 ## 3. P2 任务（Harness Cluster）
 
 | ID | 任务 | 依赖 | 估算 | 状态 |
@@ -165,3 +183,5 @@
 - PR 标题包含任务 ID，并在描述中写 `Closes #<issue>`。
 - 任务完成必须满足：代码 + 测试 + 文档 + CI 通过。
 - 不在任务表里的新需求，先写 ADR 或 RFC，再进入路线图。
+- 任何新增 workspace 包都必须先在 `scripts/check-boundaries.mjs` 注册并说明职责。
+- 涉及公开契约、依赖方向或部署边界的变更必须有 ADR。

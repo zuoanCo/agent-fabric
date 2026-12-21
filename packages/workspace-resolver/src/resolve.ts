@@ -1,11 +1,11 @@
-import {
-  digestJson,
-  type MountRule,
-  type ResolvedMount,
-  type ResolveWorkspaceRequest,
-  type SpaceSnapshot,
-  type WorkspaceConflict,
-  type WorkspacePlan,
+import { digestJson } from '@agent-fabric/digest';
+import type {
+  MountRule,
+  ResolvedMount,
+  ResolveWorkspaceRequest,
+  SpaceSnapshot,
+  WorkspaceConflict,
+  WorkspacePlan,
 } from '@agent-fabric/protocol';
 import { interpolateSource } from './interpolate.js';
 import { evaluateWhen } from './predicates.js';

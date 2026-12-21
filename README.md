@@ -29,11 +29,13 @@ Client / SDK / CLI
 
 ## Current status
 
-**P0 — Foundation (in progress)**
+**P0 — Foundation (completed, CI green)**
 
 Implemented in this repository:
 
-- `@agent-fabric/protocol`: Zod contracts for workspace templates, plans, run specs, leases, artifacts, and events.
+- `@agent-fabric/protocol`: pure, browser-safe Zod contracts for workspace templates, plans, run specs, leases, artifacts, and events.
+- `@agent-fabric/digest`: Node-only canonical JSON SHA-256 helpers.
+- `@agent-fabric/adapter-sdk`: Harness Adapter interface and capability helpers.
 - `@agent-fabric/workspace-resolver`: deterministic workspace resolution, conflict detection, `explainPath`.
 - `apps/api`: Fastify API for resolving, retrieving, and explaining workspace plans.
 - Documentation: product design, architecture, roadmap, and task breakdown.
@@ -68,13 +70,18 @@ curl.exe -X POST http://127.0.0.1:4310/v1/workspace-plans:resolve `
 
 ```text
 apps/
-  api/                     Fastify control-plane API (P0)
+  api/                     Fastify composition root
 packages/
-  protocol/                Shared contracts and deterministic digest helpers
-  workspace-resolver/      Workspace plan resolution and explainability
+  protocol/                Pure, browser-safe contracts (no Node built-ins)
+  digest/                  Node canonical JSON SHA-256 helpers
+  workspace-resolver/      Deterministic plan resolution and explainability
+  adapter-sdk/             Harness Adapter contract and capability helpers
+scripts/
+  check-boundaries.mjs     Dependency/boundary guard (runs in CI)
 docs/
   product.md               Overall product design
   architecture.md          System design baseline
+  architecture-principles.md  Quality attributes, boundaries, anti-patterns
   roadmap.md               Phased roadmap
   tasks.md                 Task breakdown (P0-P4)
   charter.md               Project charter
@@ -89,10 +96,23 @@ docs/
 4. **Control resolves, cluster executes.** Harness Cluster only consumes signed `RunSpec`s.
 5. **Capabilities are negotiated.** No assumption that every Harness supports the same features.
 
+## Engineering principles
+
+This project treats **easy to maintain, easy to integrate, general-purpose, low coupling, and high cohesion** as merge gates, not slogans:
+
+- `packages/*` contain pure domain logic and public contracts; `apps/*` are composition roots.
+- Dependencies are one-way and enforced by `pnpm boundaries` (no cycles, no deep imports, no infrastructure dependencies in domain packages).
+- Stable contracts are versioned through `apiVersion`; external integration uses REST/SSE, OpenAPI/SDK, CLI, and the Adapter SDK.
+- Harness, storage, sandbox, policy, event bus, and deployment are pluggable behind ports and adapters.
+- One module owns one reason to change. No `common`/`utils` dumping ground.
+
+See [Architecture principles](docs/architecture-principles.md) for full rules and the [task breakdown](docs/tasks.md) for the implementation plan.
+
 ## Documentation
 
 - [Product design](docs/product.md)
 - [Architecture](docs/architecture.md)
+- [Architecture principles](docs/architecture-principles.md)
 - [Roadmap](docs/roadmap.md)
 - [Task breakdown](docs/tasks.md)
 - [Project charter](docs/charter.md)

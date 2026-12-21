@@ -9,7 +9,18 @@ pnpm install
 pnpm check
 ```
 
-`pnpm check` runs Biome lint/format checks, builds all packages, and executes the Vitest suite.
+`pnpm check` runs dependency boundary checks, Biome lint/format checks, builds all packages, and executes the Vitest suite.
+
+## Architecture boundaries
+
+Read `docs/architecture-principles.md` before adding a package or changing a public contract.
+
+- `packages/*` must stay free of HTTP/database/message-bus SDKs.
+- Only `@agent-fabric/protocol` is a shared contract package. Do not create a `common` or `utils` package.
+- Add new workspace packages to the explicit policy in `scripts/check-boundaries.mjs`.
+- Deep imports such as `@agent-fabric/protocol/src/...` are forbidden.
+- Changes to `WorkspacePlan`, `RunSpec`, `Lease`, `ArtifactManifest`, or `EventEnvelope` require an ADR and contract tests.
+- Harness-specific behavior belongs in `adapters/<name>`, never in control-plane domain packages.
 
 ## Design-first workflow
 
@@ -31,6 +42,7 @@ docs(product): clarify artifact routing
 ## Pull request checklist
 
 - [ ] Tests cover behavior and edge cases.
+- [ ] `pnpm boundaries` reports zero violations.
 - [ ] `pnpm check` passes.
 - [ ] Public contracts are documented.
 - [ ] No secrets or generated build artifacts are committed.

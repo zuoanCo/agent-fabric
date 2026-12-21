@@ -15,8 +15,9 @@
     "test:watch": "vitest",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "check": "pnpm lint && pnpm build && pnpm test",
-    "dev:api": "pnpm --filter @agent-fabric/api dev"
+    "check": "pnpm boundaries && pnpm lint && pnpm build && pnpm test",
+    "dev:api": "pnpm --filter @agent-fabric/api dev",
+    "boundaries": "node scripts/check-boundaries.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

@@ -194,6 +194,18 @@ importers:
         specifier: ^5.12.10
         version: 5.12.10
 
+  packages/adapter-sdk:
+    dependencies:
+      '@agent-fabric/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+
+  packages/digest:
+    dependencies:
+      '@agent-fabric/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+
   packages/protocol:
     dependencies:
       zod:
@@ -202,6 +214,9 @@ importers:
 
   packages/workspace-resolver:
     dependencies:
+      '@agent-fabric/digest':
+        specifier: workspace:*
+        version: link:../digest
       '@agent-fabric/protocol':
         specifier: workspace:*
         version: link:../protocol

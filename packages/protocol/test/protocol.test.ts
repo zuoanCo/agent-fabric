@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   artifactManifestSchema,
   canonicalJson,
-  digestJson,
   eventEnvelopeSchema,
   mountRuleSchema,
   resolveWorkspaceRequestSchema,
@@ -13,11 +12,10 @@ import {
 
 const sha = (char: string) => `sha256:${char.repeat(64)}`;
 
-describe('canonicalJson and digestJson', () => {
+describe('canonicalJson', () => {
   it('sorts object keys recursively and omits undefined fields', () => {
     const value = { b: 1, a: { z: true, y: undefined, x: [3, { d: 4, c: 5 }] } };
     expect(canonicalJson(value)).toBe('{"a":{"x":[3,{"c":5,"d":4}],"z":true},"b":1}');
-    expect(digestJson(value)).toBe(digestJson({ a: { z: true, x: [3, { c: 5, d: 4 }] }, b: 1 }));
   });
 
   it('rejects circular references and non-finite numbers', () => {

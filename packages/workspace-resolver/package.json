@@ -18,6 +18,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@agent-fabric/protocol": "workspace:*"
+    "@agent-fabric/protocol": "workspace:*",
+    "@agent-fabric/digest": "workspace:*"
   }
 }

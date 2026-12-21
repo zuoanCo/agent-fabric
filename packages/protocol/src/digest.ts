@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
 
@@ -44,12 +42,4 @@ function normalize(value: unknown, seen: Set<object>): JsonValue {
 
 export function canonicalJson(value: unknown): string {
   return JSON.stringify(normalize(value, new Set()));
-}
-
-export function sha256Hex(input: string | Uint8Array): string {
-  return createHash('sha256').update(input).digest('hex');
-}
-
-export function digestJson(value: unknown): `sha256:${string}` {
-  return `sha256:${sha256Hex(canonicalJson(value))}`;
 }

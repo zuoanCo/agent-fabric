@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@agent-fabric/protocol': fromRoot('./packages/protocol/src/index.ts'),
+      '@agent-fabric/digest': fromRoot('./packages/digest/src/index.ts'),
+      '@agent-fabric/adapter-sdk': fromRoot('./packages/adapter-sdk/src/index.ts'),
       '@agent-fabric/workspace-resolver': fromRoot('./packages/workspace-resolver/src/index.ts'),
     },
   },

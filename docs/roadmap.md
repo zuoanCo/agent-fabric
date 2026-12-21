@@ -1,7 +1,7 @@
 # Agent Fabric 开发路线图
 
 > 版本：v0.1 · 2026-12-18  
-> 关联：[产品设计](product.md) · [架构设计](architecture.md) · [任务拆解](tasks.md)
+> 关联：[产品设计](product.md) · [架构设计](architecture.md) · [架构原则](architecture-principles.md) · [任务拆解](tasks.md)
 
 ## 1. 总体策略
 
@@ -25,6 +25,18 @@ P0 契约与解析器 -> P1 本地端到端 MVP -> P2 Harness Cluster -> P3 多 
 
 粗略总计 19–30 人周（不含论文反复修改与社区运营）。
 
+### 2.1 贯穿所有阶段的质量门槛
+
+每一阶段都必须满足，不因功能进度而豁免：
+
+- **低耦合**：依赖图无环；领域包不依赖基础设施；跨模块只通过公开契约、端口或事件。
+- **高内聚**：一个包只承担一个清晰职责；同一需求尽量在一个模块内闭环。
+- **易于对接**：对外接口有契约、示例和测试；新增 Adapter 不修改控制面。
+- **泛用性**：Harness、存储、沙箱、策略、消息、部署均可通过适配层替换。
+- **自动化防腐**：`pnpm boundaries`、`pnpm lint`、`pnpm build`、`pnpm test` 全部进入 CI。
+
+完整规则：[架构原则与工程边界](architecture-principles.md)。
+
 ## 3. P0：基础工程与工作空间解析（当前）
 
 ### 目标
@@ -36,6 +48,9 @@ P0 契约与解析器 -> P1 本地端到端 MVP -> P2 Harness Cluster -> P3 多 
 - Monorepo：pnpm workspace + TypeScript + Vitest + Biome。
 - `@agent-fabric/protocol`：WorkspaceTemplate、WorkspacePlan、RunSpec、Lease、ArtifactManifest、Event 契约。
 - `@agent-fabric/workspace-resolver`：条件求值、变量插值、冲突检测、确定性 digest、`explainPath`。
+- `@agent-fabric/digest`：Node 端 canonical JSON SHA-256 摘要。
+- `@agent-fabric/adapter-sdk`：Harness Adapter 接口、能力声明与辅助函数。
+- `scripts/check-boundaries.mjs`：依赖方向、禁止深导入、无环检查。
 - `apps/api`：Fastify 服务，健康检查、解析与解释 API。
 - 单元测试、集成测试、CI、治理文档。
 
@@ -47,6 +62,8 @@ P0 契约与解析器 -> P1 本地端到端 MVP -> P2 Harness Cluster -> P3 多 
 - [ ] `explainPath` 回答“来自哪些层、哪一层生效”。
 - [ ] API 解析、查询与解释接口可用。
 - [ ] `pnpm check` 在 CI 中通过。
+- [ ] 依赖边界检查（`pnpm boundaries`）零违规。
+- [ ] Adapter SDK 可独立接入一个最小 Fake Adapter。
 
 ## 4. P1：本地端到端 MVP
 
