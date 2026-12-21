@@ -1,0 +1,10 @@
+# Repository ownership
+# Security-sensitive paths require the same maintainer review as all other paths,
+# but are listed explicitly so future CODEOWNERS expansions can specialize them.
+* @zuoanCo
+
+/.github/ @zuoanCo
+/SECURITY.md @zuoanCo
+/docs/security-manual.md @zuoanCo
+/docs/agent-contributions.md @zuoanCo
+/scripts/ @zuoanCo

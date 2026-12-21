@@ -1,0 +1,128 @@
+name: Agent Contribution Check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: agent-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Only the base branch is checked out. PR code is never executed in this privileged workflow.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        id: collect
+        with:
+          script: |
+            const fs = require('fs');
+            const { owner, repo } = context.repo;
+            const pull_number = context.payload.pull_request.number;
+            const commits = await github.paginate(github.rest.pulls.listCommits, {
+              owner,
+              repo,
+              pull_number,
+              per_page: 100,
+            });
+            const input = {
+              actor: context.payload.pull_request.user.login,
+              prBody: context.payload.pull_request.body ?? '',
+              branch: context.payload.pull_request.head.ref,
+              labels: context.payload.pull_request.labels.map((label) => label.name),
+              commits: commits.map((commit) => ({
+                message: commit.commit.message,
+                authorName: commit.commit.author?.name ?? '',
+                authorLogin: commit.author?.login ?? '',
+              })),
+            };
+            fs.writeFileSync(`${process.env.RUNNER_TEMP}/agent-input.json`, JSON.stringify(input));
+      - name: Run agent detector
+        run: node scripts/detect-agent.mjs --input "$RUNNER_TEMP/agent-input.json" --output "$RUNNER_TEMP/agent-result.json"
+      - uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        id: apply
+        with:
+          script: |
+            const fs = require('fs');
+            const result = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/agent-result.json`, 'utf8'));
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const existingLabels = context.payload.pull_request.labels.map((label) => label.name);
+            core.setOutput('classification', result.classification);
+            core.info(`Agent contribution classification: ${result.classification}`);
+            core.info(result.summary);
+
+            if (result.classification === 'automation') {
+              if (!existingLabels.includes('automation')) {
+                await github.rest.issues.addLabels({
+                  owner,
+                  repo,
+                  issue_number,
+                  labels: ['automation'],
+                });
+              }
+              return;
+            }
+
+            if (result.classification !== 'agent') {
+              return;
+            }
+
+            if (!existingLabels.includes('agent-authored')) {
+              await github.rest.issues.addLabels({
+                owner,
+                repo,
+                issue_number,
+                labels: ['agent-authored'],
+              });
+            }
+
+            const marker = '<!-- agent-contribution-notice -->';
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+            if (comments.some((comment) => (comment.body ?? '').includes(marker))) {
+              return;
+            }
+
+            const reasonLines = result.reasons
+              .map((reason) => `- \`${reason.code}\` (${reason.source}): ${reason.detail}`)
+              .join('\n');
+            const body = `${marker}
+            ## Agent contribution detected
+
+            This PR appears to include AI/agent involvement based on repository metadata.
+
+            ${reasonLines}
+
+            **Disclosure status:** ${result.disclosed ? 'declared' : 'not declared'}
+
+            A human accountable maintainer must:
+            - [ ] Review the full diff and confirm the problem and solution are understood.
+            - [ ] Run \`pnpm check\` and any relevant integration tests.
+            - [ ] Verify no secrets, private prompts, or untrusted tool output were added.
+            - [ ] Confirm the PR description names a human accountable maintainer.
+            - [ ] Take responsibility for the merged change.
+
+            See [docs/agent-contributions.md](https://github.com/zuoanCo/agent-fabric/blob/main/docs/agent-contributions.md) for the contribution policy.
+            `;
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number,
+              body,
+            });

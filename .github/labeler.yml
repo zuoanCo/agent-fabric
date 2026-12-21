@@ -1,0 +1,47 @@
+area:api:
+  - changed-files:
+      - any-glob-to-any-file: "apps/api/**"
+
+area:protocol:
+  - changed-files:
+      - any-glob-to-any-file: "packages/protocol/**"
+
+area:resolver:
+  - changed-files:
+      - any-glob-to-any-file: "packages/workspace-resolver/**"
+
+area:adapter:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/adapter-sdk/**"
+          - "adapters/**"
+
+area:docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "README.md"
+          - "CONTRIBUTING.md"
+          - "SECURITY.md"
+
+area:ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "scripts/**"
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "package.json"
+          - "pnpm-lock.yaml"
+          - "pnpm-workspace.yaml"
+          - "**/package.json"
+
+security:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "SECURITY.md"
+          - "docs/security-manual.md"
+          - "docs/agent-contributions.md"
+          - ".github/CODEOWNERS"

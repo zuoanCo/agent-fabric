@@ -34,6 +34,7 @@ P0 契约与解析器 -> P1 本地端到端 MVP -> P2 Harness Cluster -> P3 多 
 - **易于对接**：对外接口有契约、示例和测试；新增 Adapter 不修改控制面。
 - **泛用性**：Harness、存储、沙箱、策略、消息、部署均可通过适配层替换。
 - **自动化防腐**：`pnpm boundaries`、`pnpm lint`、`pnpm build`、`pnpm test` 全部进入 CI。
+- **安全默认**：工作流最小权限、Action SHA 固定、CodeQL、Dependabot、Dependency Review、Secret scanning push protection 与智能体贡献检测默认开启。
 
 完整规则：[架构原则与工程边界](architecture-principles.md)。
 

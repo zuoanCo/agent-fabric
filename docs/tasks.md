@@ -66,6 +66,17 @@
 | ARC-003 | 协议/摘要解耦 | protocol 无 Node 依赖，digest 独立包 | PRO-005 | 0.5d | DONE |
 | SDK-001 | Harness Adapter SDK | 接口、能力声明、辅助函数与单测 | PRO-003 | 1d | DONE |
 
+### 1.7 自动化、安全贡献与智能体检测
+
+| ID | 任务 | 产出 | 依赖 | 估算 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| AUTO-001 | CI 工作流加固 | 权限最小化、Action SHA 固定、concurrency、timeout | FND-003 | 0.5d | DONE |
+| AUTO-002 | 安全扫描与依赖自动化 | CodeQL、Dependency Review、Dependabot | FND-003 | 0.5d | DONE |
+| AUTO-003 | PR/Issue 自动化模板 | PR 模板、Issue 模板、PR Labeler、CODEOWNERS | FND-002 | 0.5d | DONE |
+| SEC-001 | 安全贡献设置与手册 | SECURITY.md、docs/security-manual.md、仓库安全设置 | FND-002 | 1d | DONE |
+| AGT-001 | 智能体贡献检测 | scripts/detect-agent.mjs、单测、工作流、政策手册 | AUTO-003 | 1d | DONE |
+| AGT-002 | 智能体披露与人工复核流程 | PR 披露字段、agent-authored 标签、复核评论 | AGT-001 | 0.5d | DONE |
+
 ## 2. P1 任务（本地端到端 MVP）
 
 ### 2.1 数据与领域服务

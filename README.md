@@ -5,6 +5,8 @@
 
 [![CI](https://github.com/zuoanCo/agent-fabric/actions/workflows/ci.yml/badge.svg)](https://github.com/zuoanCo/agent-fabric/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![CodeQL](https://github.com/zuoanCo/agent-fabric/actions/workflows/codeql.yml/badge.svg)](https://github.com/zuoanCo/agent-fabric/actions/workflows/codeql.yml)
+[![Security Policy](https://img.shields.io/badge/security-policy-green)](SECURITY.md)
 [![Status: P0](https://img.shields.io/badge/status-P0%20foundation-blue)](docs/roadmap.md)
 
 ## Why
@@ -96,6 +98,13 @@ docs/
 4. **Control resolves, cluster executes.** Harness Cluster only consumes signed `RunSpec`s.
 5. **Capabilities are negotiated.** No assumption that every Harness supports the same features.
 
+## Automation and security
+
+- [Automation manual](docs/automation.md): CI, CodeQL, Dependency Review, Dependabot, PR labeler, and agent-contribution detection.
+- [Security manual](docs/security-manual.md): threat model, secure contribution workflow, repository settings, secret handling, and incident response.
+- [Agent contribution policy](docs/agent-contributions.md): disclosure requirements, human accountability, and detection heuristics.
+- [Security policy](SECURITY.md): private vulnerability reporting and scope.
+
 ## Engineering principles
 
 This project treats **easy to maintain, easy to integrate, general-purpose, low coupling, and high cohesion** as merge gates, not slogans:
@@ -113,6 +122,9 @@ See [Architecture principles](docs/architecture-principles.md) for full rules an
 - [Product design](docs/product.md)
 - [Architecture](docs/architecture.md)
 - [Architecture principles](docs/architecture-principles.md)
+- [Security manual](docs/security-manual.md)
+- [Automation manual](docs/automation.md)
+- [Agent contribution policy](docs/agent-contributions.md)
 - [Roadmap](docs/roadmap.md)
 - [Task breakdown](docs/tasks.md)
 - [Project charter](docs/charter.md)

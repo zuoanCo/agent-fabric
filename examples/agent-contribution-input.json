@@ -1,0 +1,13 @@
+{
+  "actor": "contributor",
+  "prBody": "## Summary\n\nAdd a small example contribution.\n\n## Agent disclosure\n\n- [x] This PR includes AI/agent assistance\n\nAgent/tool: Codex\nHuman accountable maintainer: @maintainer",
+  "branch": "codex/example-change",
+  "labels": [],
+  "commits": [
+    {
+      "message": "docs: add example\n\nCo-authored-by: Codex <noreply@openai.com>",
+      "authorName": "Jane Doe",
+      "authorLogin": "contributor"
+    }
+  ]
+}

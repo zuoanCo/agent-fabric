@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/zuoanCo/agent-fabric/security/advisories/new
+    about: Do not open a public issue for vulnerabilities. Use GitHub private vulnerability reporting.
+  - name: Read the contributing guide
+    url: https://github.com/zuoanCo/agent-fabric/blob/main/CONTRIBUTING.md
+    about: Development setup, architecture boundaries, and pull request requirements.
