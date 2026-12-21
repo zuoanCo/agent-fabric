@@ -7,45 +7,77 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 /**
  * Explicit dependency policy for the modular monolith.
  * Adding a new workspace package or changing an allowed dependency requires updating this map.
+ *
+ * kind:
+ * - contract: pure shared schema/contract package
+ * - domain: business logic with no infrastructure dependencies
+ * - adapter: infrastructure adapter behind a domain port
+ * - app: composition root
  */
 const POLICY = {
   'packages/protocol': {
     name: '@agent-fabric/protocol',
+    kind: 'contract',
     allows: [],
     nodeBuiltins: [],
+    allowedInfra: ['zod'],
   },
   'packages/digest': {
     name: '@agent-fabric/digest',
+    kind: 'adapter',
     allows: ['@agent-fabric/protocol'],
     nodeBuiltins: ['node:crypto'],
+    allowedInfra: [],
   },
   'packages/workspace-resolver': {
     name: '@agent-fabric/workspace-resolver',
+    kind: 'domain',
     allows: ['@agent-fabric/protocol', '@agent-fabric/digest'],
     nodeBuiltins: [],
+    allowedInfra: [],
   },
   'packages/adapter-sdk': {
     name: '@agent-fabric/adapter-sdk',
+    kind: 'contract',
     allows: ['@agent-fabric/protocol'],
     nodeBuiltins: [],
+    allowedInfra: [],
+  },
+  'packages/control-plane': {
+    name: '@agent-fabric/control-plane',
+    kind: 'domain',
+    allows: ['@agent-fabric/digest', '@agent-fabric/protocol', '@agent-fabric/workspace-resolver'],
+    nodeBuiltins: [],
+    allowedInfra: [],
+  },
+  'packages/local-runtime': {
+    name: '@agent-fabric/local-runtime',
+    kind: 'adapter',
+    allows: ['@agent-fabric/control-plane', '@agent-fabric/protocol'],
+    nodeBuiltins: ['node:crypto', 'node:fs/promises', 'node:path'],
+    allowedInfra: [],
+  },
+  'packages/storage-postgres': {
+    name: '@agent-fabric/storage-postgres',
+    kind: 'adapter',
+    allows: ['@agent-fabric/control-plane', '@agent-fabric/protocol'],
+    nodeBuiltins: ['node:fs/promises', 'node:path', 'node:url'],
+    allowedInfra: ['@electric-sql/pglite', 'drizzle-orm'],
   },
   'apps/api': {
     name: '@agent-fabric/api',
-    allows: ['@agent-fabric/protocol', '@agent-fabric/workspace-resolver'],
-    nodeBuiltins: [],
+    kind: 'app',
+    allows: [
+      '@agent-fabric/control-plane',
+      '@agent-fabric/local-runtime',
+      '@agent-fabric/protocol',
+      '@agent-fabric/storage-postgres',
+      '@agent-fabric/workspace-resolver',
+    ],
+    nodeBuiltins: ['node:crypto', 'node:fs/promises', 'node:path', 'node:url'],
+    allowedInfra: ['fastify', 'zod'],
   },
 };
-
-const BLOCKED_IN_DOMAIN_PACKAGES = [
-  'fastify',
-  'pg',
-  'drizzle-orm',
-  'nats',
-  'ioredis',
-  'kafkajs',
-  '@aws-sdk/',
-  '@kubernetes/client-node',
-];
 
 const errors = [];
 const workspaceDirs = [];
@@ -96,50 +128,54 @@ for (const dir of workspaceDirs) {
     }
   }
 
-  if (dir.startsWith('packages/')) {
-    const srcPath = join(root, dir, 'src');
-    if (!existsSync(srcPath)) {
-      errors.push(`${dir}: missing src directory`);
-      continue;
-    }
+  const srcPath = join(root, dir, 'src');
+  if (!existsSync(srcPath)) {
+    errors.push(`${dir}: missing src directory`);
+    continue;
+  }
 
-    for (const file of walkTsFiles(srcPath)) {
-      const rel = relative(root, file).replaceAll('\\', '/');
-      const source = readFileSync(file, 'utf8');
-      const specifiers = collectImportSpecifiers(source);
+  for (const file of walkTsFiles(srcPath)) {
+    const rel = relative(root, file).replaceAll('\\', '/');
+    const source = readFileSync(file, 'utf8');
+    const specifiers = collectImportSpecifiers(source);
 
-      for (const specifier of specifiers) {
-        if (specifier.startsWith('node:')) {
-          if (!policy.nodeBuiltins.includes(specifier)) {
-            errors.push(`${rel}: Node builtin '${specifier}' is not allowed in this package`);
-          }
-          continue;
+    for (const specifier of specifiers) {
+      if (specifier.startsWith('node:')) {
+        if (!policy.nodeBuiltins.includes(specifier)) {
+          errors.push(`${rel}: Node builtin '${specifier}' is not allowed in this workspace`);
         }
+        continue;
+      }
 
-        if (specifier.startsWith('@agent-fabric/')) {
-          const segments = specifier.split('/');
-          const packageName = `${segments[0]}/${segments[1]}`;
-          if (segments.length > 2) {
-            errors.push(`${rel}: deep workspace import '${specifier}' is forbidden`);
-          }
-          if (!policy.allows.includes(packageName)) {
-            errors.push(`${rel}: import '${packageName}' is not allowed by the boundary policy`);
-          }
-          continue;
+      if (specifier.startsWith('@agent-fabric/')) {
+        const segments = specifier.split('/');
+        const packageName = `${segments[0]}/${segments[1]}`;
+        if (segments.length > 2) {
+          errors.push(`${rel}: deep workspace import '${specifier}' is forbidden`);
         }
+        if (!policy.allows.includes(packageName)) {
+          errors.push(`${rel}: import '${packageName}' is not allowed by the boundary policy`);
+        }
+        continue;
+      }
 
-        if (
-          BLOCKED_IN_DOMAIN_PACKAGES.some(
-            (blocked) => specifier === blocked || specifier.startsWith(blocked),
-          )
-        ) {
-          errors.push(
-            `${rel}: infrastructure dependency '${specifier}' must stay at the composition root`,
-          );
-        }
+      if (specifier.startsWith('.') || specifier.startsWith('/')) {
+        continue;
+      }
+
+      if (!isAllowedInfra(specifier, policy.allowedInfra)) {
+        errors.push(
+          `${rel}: infrastructure dependency '${specifier}' is not allowed for kind '${policy.kind}'`,
+        );
       }
     }
   }
+}
+
+function isAllowedInfra(specifier, allowed) {
+  return allowed.some(
+    (dependency) => specifier === dependency || specifier.startsWith(`${dependency}/`),
+  );
 }
 
 function walkTsFiles(directory) {

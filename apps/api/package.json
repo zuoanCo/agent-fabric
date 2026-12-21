@@ -13,8 +13,12 @@
     "start": "node dist/server.js"
   },
   "dependencies": {
+    "@agent-fabric/control-plane": "workspace:*",
+    "@agent-fabric/local-runtime": "workspace:*",
     "@agent-fabric/protocol": "workspace:*",
+    "@agent-fabric/storage-postgres": "workspace:*",
     "@agent-fabric/workspace-resolver": "workspace:*",
-    "fastify": "^5.12.10"
+    "fastify": "^5.12.10",
+    "zod": "^4.6.7"
   }
 }

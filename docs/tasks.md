@@ -4,7 +4,7 @@
 > 状态：`TODO` 未开始 · `DOING` 进行中 · `DONE` 已完成  
 > 关联：[产品设计](product.md) · [路线图](roadmap.md) · [架构原则](architecture-principles.md)
 
-## 1. P0 任务（当前阶段）
+## 1. P0 任务（已完成）
 
 ### 1.1 工程基础
 
@@ -77,28 +77,30 @@
 | AGT-001 | 智能体贡献检测 | scripts/detect-agent.mjs、单测、工作流、政策手册 | AUTO-003 | 1d | DONE |
 | AGT-002 | 智能体披露与人工复核流程 | PR 披露字段、agent-authored 标签、复核评论 | AGT-001 | 0.5d | DONE |
 
-## 2. P1 任务（本地端到端 MVP）
+## 2. P1 任务（本地端到端 MVP，当前阶段）
+
+> 当前后端纵向闭环已完成：PGlite/Drizzle 迁移与仓储、本地物化器、Fake Harness、Artifact Collector + 内容寻址本地存储、Employee/Project/Space/Session/Run/Artifact API 与端到端测试。详细说明见 [P1 本地端到端 MVP](local-mvp.md)。剩余重点为 SSE、CLI/Web、进程沙箱与取消/超时、真实 Adapter 和鉴权。
 
 ### 2.1 数据与领域服务
 
 | ID | 任务 | 依赖 | 估算 | 状态 |
 | --- | --- | --- | --- | --- |
-| DATA-001 | Drizzle 集成与数据库配置 | FND-001 | 1d | TODO |
-| DATA-002 | Tenant/User/Employee 表与仓储 | DATA-001 | 1.5d | TODO |
-| DATA-003 | Project/ProjectMember 表与仓储 | DATA-001 | 1.5d | TODO |
-| DATA-004 | Space/SpaceRevision/Template 表与仓储 | DATA-001 | 2d | TODO |
-| DATA-005 | Session/Run/WorkspacePlan 持久化 | DATA-001 | 2d | TODO |
-| DATA-006 | Artifact/ArtifactLink 持久化 | DATA-001 | 1d | TODO |
-| DATA-007 | 迁移脚本与测试夹具 | DATA-002~006 | 1d | TODO |
+| DATA-001 | Drizzle 集成与数据库配置 | FND-001 | 1d | DONE |
+| DATA-002 | Tenant/User/Employee 表与仓储 | DATA-001 | 1.5d | DOING |
+| DATA-003 | Project/ProjectMember 表与仓储 | DATA-001 | 1.5d | DOING |
+| DATA-004 | Space/SpaceRevision/Template 表与仓储 | DATA-001 | 2d | DONE |
+| DATA-005 | Session/Run/WorkspacePlan 持久化 | DATA-001 | 2d | DONE |
+| DATA-006 | Artifact/ArtifactLink 持久化 | DATA-001 | 1d | DONE |
+| DATA-007 | 迁移脚本与测试夹具 | DATA-002~006 | 1d | DONE |
 
 ### 2.2 控制面 API
 
 | ID | 任务 | 依赖 | 估算 | 状态 |
 | --- | --- | --- | --- | --- |
-| API-101 | Employee CRUD | DATA-002 | 1d | TODO |
-| API-102 | Project CRUD 与成员 | DATA-003 | 1d | TODO |
-| API-103 | Space/Revision/Template CRUD | DATA-004 | 1.5d | TODO |
-| API-104 | Session/Run CRUD | DATA-005 | 1.5d | TODO |
+| API-101 | Employee CRUD | DATA-002 | 1d | DONE |
+| API-102 | Project CRUD 与成员 | DATA-003 | 1d | DOING |
+| API-103 | Space/Revision/Template CRUD | DATA-004 | 1.5d | DOING |
+| API-104 | Session/Run CRUD | DATA-005 | 1.5d | DONE |
 | API-105 | SSE 事件流与断线重连 | DATA-005 | 2d | TODO |
 | API-106 | 统一鉴权中间件（开发态 Token） | DATA-002 | 1d | TODO |
 
@@ -106,10 +108,10 @@
 
 | ID | 任务 | 依赖 | 估算 | 状态 |
 | --- | --- | --- | --- | --- |
-| RUN-101 | 本地 Workspace Materializer | RES-009 | 2d | TODO |
-| RUN-102 | 本地 Runner 抽象与进程沙箱 | API-104 | 2d | TODO |
-| RUN-103 | Fake Harness Adapter | RUN-102 | 1d | TODO |
-| RUN-104 | Run 状态机与取消/超时 | RUN-102 | 1.5d | TODO |
+| RUN-101 | 本地 Workspace Materializer | RES-009 | 2d | DONE |
+| RUN-102 | 本地 Runner 抽象与进程沙箱 | API-104 | 2d | DOING |
+| RUN-103 | Fake Harness Adapter | RUN-102 | 1d | DONE |
+| RUN-104 | Run 状态机与取消/超时 | RUN-102 | 1.5d | DOING |
 | RUN-105 | 事件标准化与事件日志 | RUN-102 | 1.5d | TODO |
 | RUN-106 | Pi/ACP Adapter 调研与 PoC | RUN-102 | 2d | TODO |
 
@@ -117,8 +119,8 @@
 
 | ID | 任务 | 依赖 | 估算 | 状态 |
 | --- | --- | --- | --- | --- |
-| ART-101 | `/out` 扫描与 Manifest 生成 | RUN-104 | 1.5d | TODO |
-| ART-102 | 本地文件 Artifact Store | ART-101 | 1d | TODO |
+| ART-101 | `/out` 扫描与 Manifest 生成 | RUN-104 | 1.5d | DONE |
+| ART-102 | 本地文件 Artifact Store | ART-101 | 1d | DONE |
 | ART-103 | 草稿库与项目库提升流程 | ART-102 | 1.5d | TODO |
 | CLI-101 | CLI 框架与配置 | API-104 | 1d | TODO |
 | CLI-102 | workspace resolve/explain 命令 | API-002/003 | 1d | TODO |
@@ -141,7 +143,7 @@
 | SDK-101 | OpenAPI 文档与类型 SDK | API-104 | 2d | TODO |
 | SDK-102 | 最小接入示例与集成指南 | SDK-101 | 1d | TODO |
 | ADP-101 | Adapter 一致性测试套件 | RUN-102、SDK-001 | 2d | TODO |
-| DX-001 | 错误码与幂等约定测试 | API-106 | 1d | TODO |
+| DX-001 | 错误码与幂等约定测试 | API-106 | 1d | DOING |
 
 ## 3. P2 任务（Harness Cluster）
 

@@ -7,7 +7,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![CodeQL](https://github.com/zuoanCo/agent-fabric/actions/workflows/codeql.yml/badge.svg)](https://github.com/zuoanCo/agent-fabric/actions/workflows/codeql.yml)
 [![Security Policy](https://img.shields.io/badge/security-policy-green)](SECURITY.md)
-[![Status: P0](https://img.shields.io/badge/status-P0%20foundation-blue)](docs/roadmap.md)
+[![Status: P1](https://img.shields.io/badge/status-P1%20local%20MVP-blue)](docs/roadmap.md)
 
 ## Why
 
@@ -33,16 +33,21 @@ Client / SDK / CLI
 
 **P0 — Foundation (completed, CI green)**
 
+**P1 — Local MVP (backend vertical slice implemented, in progress)**
+
 Implemented in this repository:
 
 - `@agent-fabric/protocol`: pure, browser-safe Zod contracts for workspace templates, plans, run specs, leases, artifacts, and events.
 - `@agent-fabric/digest`: Node-only canonical JSON SHA-256 helpers.
 - `@agent-fabric/adapter-sdk`: Harness Adapter interface and capability helpers.
 - `@agent-fabric/workspace-resolver`: deterministic workspace resolution, conflict detection, `explainPath`.
-- `apps/api`: Fastify API for resolving, retrieving, and explaining workspace plans.
-- Documentation: product design, architecture, roadmap, and task breakdown.
+- `@agent-fabric/control-plane`: Employee/Project/Space/Session/Run use cases and dependency-inversion ports.
+- `@agent-fabric/storage-postgres`: Drizzle schema, migrations, and PGlite-backed control-plane repository.
+- `@agent-fabric/local-runtime`: copy-based workspace materializer, deterministic Fake Harness executor, artifact collector, and content-addressed local artifact store.
+- `apps/api`: Fastify composition root exposing control-plane CRUD, Run execution, artifact metadata/download, and workspace-plan APIs.
+- Documentation: product design, architecture, roadmap, task breakdown, local MVP guide, and ADR.
 
-Next milestones: local end-to-end MVP, then Harness Cluster. See [Roadmap](docs/roadmap.md).
+The current P1 slice runs Employee/Project/Space -> Session -> Run -> materialize -> execute -> `/out` -> Artifact Manifest -> persisted file -> HTTP download. The remaining P1 work is tracked in [Tasks](docs/tasks.md). See [P1 local MVP](docs/local-mvp.md) for architecture, APIs, environment variables, and verification.
 
 ## Quickstart
 
@@ -54,11 +59,13 @@ pnpm check
 pnpm dev:api
 ```
 
-The API listens on `http://127.0.0.1:4310` by default.
+The API listens on `http://127.0.0.1:4310` by default. Local state is stored under `.agent-fabric/` (PGlite database, temporary runs, and content-addressed artifacts). Use `DATA_DIR=memory://` for an ephemeral database.
 
 ```powershell
 curl.exe http://127.0.0.1:4310/healthz
 ```
+
+See [Local MVP](docs/local-mvp.md) for the complete CRUD/run/artifact flow and environment variables.
 
 Resolve a workspace plan:
 
@@ -78,6 +85,9 @@ packages/
   digest/                  Node canonical JSON SHA-256 helpers
   workspace-resolver/      Deterministic plan resolution and explainability
   adapter-sdk/             Harness Adapter contract and capability helpers
+  control-plane/           Domain use cases, models, and dependency-inversion ports
+  local-runtime/           Local materializer, Fake Harness, collector, artifact store
+  storage-postgres/        Drizzle + PGlite repository adapter and migrations
 scripts/
   check-boundaries.mjs     Dependency/boundary guard (runs in CI)
 docs/
@@ -86,6 +96,8 @@ docs/
   architecture-principles.md  Quality attributes, boundaries, anti-patterns
   roadmap.md               Phased roadmap
   tasks.md                 Task breakdown (P0-P4)
+  local-mvp.md             P1 backend slice: data, run flow, APIs, artifacts
+  adr/                     Architecture decision records
   charter.md               Project charter
   assets/                  Swimlane, use-case, and structure diagrams
 ```
@@ -122,6 +134,8 @@ See [Architecture principles](docs/architecture-principles.md) for full rules an
 - [Product design](docs/product.md)
 - [Architecture](docs/architecture.md)
 - [Architecture principles](docs/architecture-principles.md)
+- [P1 Local MVP](docs/local-mvp.md)
+- [ADR-0001: Local persistence and artifact store](docs/adr/0001-local-persistence-and-artifact-store.md)
 - [Security manual](docs/security-manual.md)
 - [Automation manual](docs/automation.md)
 - [Agent contribution policy](docs/agent-contributions.md)

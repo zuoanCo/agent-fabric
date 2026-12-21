@@ -1,0 +1,28 @@
+{
+  "name": "@agent-fabric/storage-postgres",
+  "version": "0.1.0",
+  "description": "PostgreSQL/Drizzle persistence adapter for Agent Fabric",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "drizzle"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:generate": "drizzle-kit generate --config drizzle.config.ts"
+  },
+  "dependencies": {
+    "@agent-fabric/control-plane": "workspace:*",
+    "@agent-fabric/protocol": "workspace:*",
+    "@electric-sql/pglite": "^0.6.3",
+    "drizzle-orm": "^0.45.4"
+  }
+}

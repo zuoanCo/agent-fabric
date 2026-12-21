@@ -38,7 +38,7 @@ P0 契约与解析器 -> P1 本地端到端 MVP -> P2 Harness Cluster -> P3 多 
 
 完整规则：[架构原则与工程边界](architecture-principles.md)。
 
-## 3. P0：基础工程与工作空间解析（当前）
+## 3. P0：基础工程与工作空间解析（已完成）
 
 ### 目标
 
@@ -57,20 +57,26 @@ P0 契约与解析器 -> P1 本地端到端 MVP -> P2 Harness Cluster -> P3 多 
 
 ### 退出条件
 
-- [ ] 相同输入生成完全相同的 `WorkspacePlan.digest`。
-- [ ] `overlay`/`replace`/`set`/`json_merge`/`append` 正确生成挂载链。
-- [ ] 同优先级、策略不一致、未解析来源、变量缺失可稳定检测。
-- [ ] `explainPath` 回答“来自哪些层、哪一层生效”。
-- [ ] API 解析、查询与解释接口可用。
-- [ ] `pnpm check` 在 CI 中通过。
-- [ ] 依赖边界检查（`pnpm boundaries`）零违规。
-- [ ] Adapter SDK 可独立接入一个最小 Fake Adapter。
+- [x] 相同输入生成完全相同的 `WorkspacePlan.digest`。
+- [x] `overlay`/`replace`/`set`/`json_merge`/`append` 正确生成挂载链。
+- [x] 同优先级、策略不一致、未解析来源、变量缺失可稳定检测。
+- [x] `explainPath` 回答“来自哪些层、哪一层生效”。
+- [x] API 解析、查询与解释接口可用。
+- [x] `pnpm check` 在 CI 中通过。
+- [x] 依赖边界检查（`pnpm boundaries`）零违规。
+- [x] Adapter SDK 可独立接入一个最小 Fake Adapter。
 
-## 4. P1：本地端到端 MVP
+## 4. P1：本地端到端 MVP（当前阶段）
 
 ### 目标
 
 单机闭环：创建员工/项目/空间 → 会话 → Run → `/out` → Artifact → 产出物列表。
+
+### 当前进展
+
+后端纵向闭环已经落地：Employee/Project/Space/Revision/Template/Session/Run/Artifact 的 PGlite + Drizzle 持久化、本地 Workspace Materializer、Fake Harness Executor、Artifact Collector、内容寻址本地 Artifact Store，以及对应的 Fastify API 和 E2E 测试。细节见 [P1 本地端到端 MVP](local-mvp.md)。
+
+尚未完成：SSE 事件流、CLI、最小 Web 控制台、进程沙箱与取消/超时、Pi/ACP Adapter PoC、开发态鉴权、Compose 与 OpenAPI/SDK。
 
 ### 主要工作
 

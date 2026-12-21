@@ -18,13 +18,15 @@
     "check": "pnpm boundaries && pnpm lint && pnpm build && pnpm test",
     "dev:api": "pnpm --filter @agent-fabric/api dev",
     "boundaries": "node scripts/check-boundaries.mjs",
-    "test:scripts": "node --test scripts/detect-agent.test.mjs"
+    "test:scripts": "node --test scripts/detect-agent.test.mjs",
+    "db:generate": "pnpm --filter @agent-fabric/storage-postgres db:generate"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@types/node": "^24.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "drizzle-kit": "^0.31.11"
   }
 }

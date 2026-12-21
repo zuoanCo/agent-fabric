@@ -1,11 +1,20 @@
+import {
+  type ArtifactStoragePort,
+  ControlPlaneError,
+  type ControlPlaneService,
+  WorkspaceConflictError,
+} from '@agent-fabric/control-plane';
 import { resolveWorkspaceRequestSchema, type WorkspacePlan } from '@agent-fabric/protocol';
 import { explainPath, resolveWorkspace } from '@agent-fabric/workspace-resolver';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { PlanStore } from './plan-store.js';
+import { registerControlPlaneRoutes } from './routes/control-plane.js';
 
 export interface CreateAppOptions {
   planStore?: PlanStore;
   logger?: boolean;
+  controlPlane?: ControlPlaneService;
+  artifactStorage?: ArtifactStoragePort;
 }
 
 interface PlanParams {
@@ -20,12 +29,42 @@ export function createApp(options: CreateAppOptions = {}): FastifyInstance {
   const app = Fastify({ logger: options.logger ?? false });
   const plans = options.planStore ?? new PlanStore();
 
+  if (options.controlPlane && !options.artifactStorage) {
+    throw new Error('artifactStorage is required when controlPlane routes are enabled');
+  }
+
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof ControlPlaneError) {
+      const payload: {
+        error: { code: string; message: string; details?: unknown };
+        plan?: WorkspacePlan;
+      } = {
+        error: {
+          code: error.code,
+          message: error.message,
+          ...(error.details !== undefined ? { details: error.details } : {}),
+        },
+      };
+      if (error instanceof WorkspaceConflictError) {
+        payload.plan = error.plan;
+      }
+      return reply.status(error.statusCode).send(payload);
+    }
+
     app.log.error(error);
     return reply.status(500).send({
       error: {
         code: 'INTERNAL_ERROR',
         message: 'Unexpected server error',
+      },
+    });
+  });
+
+  app.setNotFoundHandler((_request, reply) => {
+    return reply.status(404).send({
+      error: {
+        code: 'ROUTE_NOT_FOUND',
+        message: 'Route was not found',
       },
     });
   });
@@ -92,6 +131,13 @@ export function createApp(options: CreateAppOptions = {}): FastifyInstance {
       return reply.status(200).send({ explanation: explainPath(plan, path) });
     },
   );
+
+  if (options.controlPlane && options.artifactStorage) {
+    registerControlPlaneRoutes(app, {
+      service: options.controlPlane,
+      artifactStorage: options.artifactStorage,
+    });
+  }
 
   return app;
 }
