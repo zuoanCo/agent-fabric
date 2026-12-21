@@ -47,7 +47,19 @@
   - 禁止把 PR 标题、正文、分支名直接插入 `run:` shell 脚本，必须通过 JSON 文件或 `github-script` 参数传递。
 - 不把长期密钥放进仓库、PR 描述、构建日志或测试夹具。
 
-### 3.2 当前 Agent Check 的安全边界
+### 3.2 仓库 Actions policy 边界
+
+由于 GitHub 默认在公开仓库阻止 `pull_request_target`，本仓库使用 Actions policy 做了**路径级最小授权**：
+
+- 仅 `.github/workflows/labeler.yml` 和 `.github/workflows/agent-contribution-check.yml` 允许 `pull_request_target`；
+- 这两个 workflow 仅允许 `pull_request_target` 事件；
+- 两个 workflow 均不检出 PR head，不执行 PR 代码，不读取仓库 Secrets；
+- `labeler.yml` 只使用官方 `actions/labeler` 读取 base 配置与 PR 文件列表；
+- `agent-contribution-check.yml` 只读取 PR 元数据与提交列表，在 base SHA 上运行检测脚本。
+
+如果未来新增需要 `pull_request_target` 的 workflow，必须更新 policy 的 `workflow_path` 白名单，并在 PR 中完成安全评审，禁止直接放开全局事件。
+
+### 3.3 当前 Agent Check 的安全边界
 
 `agent-contribution-check.yml` 使用 `pull_request_target` 以在 fork PR 上获得写入标签和评论的权限，但执行路径被限制为：
 
@@ -143,7 +155,7 @@ pnpm test
 | 现象 | 可能原因 | 处理 |
 | --- | --- | --- |
 | PR Labeler 未打标签 | 标签不存在或 `labeler.yml` 路径不匹配 | 创建标签；检查 `.github/labeler.yml` glob |
-| Agent Check 没评论 | PR 被识别为 human，或评论 marker 已存在 | 查看 job 日志中的 `classification`；确认 PR 模板披露字段 |
+| Agent Check 没评论 | PR 被识别为 human，或评论 marker 已存在 | 查看 job 日志中的 `classification`；确认 PR 模板披露字段 |`n| `pull_request_target` 启动即 `startup_failure`、0 jobs | 公开仓库默认阻止该事件，或 Actions policy 未包含对应 workflow 路径 | 检查 `repo/actions/policies` 白名单；不要为临时修复放开全局 policy |
 | CodeQL 没有结果 | 语言配置或 `build-mode` 不匹配 | 检查 `codeql.yml` 的 `language` 与 `build-mode: none` |
 | Dependency Review 失败 | 新依赖有 moderate+ 漏洞 | 升级、替换依赖，或在有依据时由维护者评审 |
 | Dependabot PR 卡住 | 依赖更新需要人工解决冲突 | 本地 `pnpm install` 更新 lockfile 后提交到分支 |

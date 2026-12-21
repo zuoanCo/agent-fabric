@@ -52,7 +52,7 @@ Agent Fabric 的安全目标是保护：
 | Allow GitHub Actions to create/approve PRs | Disabled | 防止工作流自行审批 |
 | Dependency Review | PR 必跑 | moderate+ 风险默认失败 |
 | CodeQL | push/PR/weekly | JavaScript/TypeScript 扫描 |
-| Branch protection | 已配置：main 需要 `check`，禁止强推/删除，要求解决对话，管理员可应急绕过 | 防止绕过基础门禁 |
+| Branch protection | 已配置：main 需要 `check`，禁止强推/删除，要求解决对话，管理员可应急绕过 | 防止绕过基础门禁 |`n| Actions policy | 已配置：仅 `labeler.yml` 与 `agent-contribution-check.yml` 可使用 `pull_request_target`，且仅允许该事件 | 避免全局放开高风险事件；两份 workflow 不执行 PR 代码 |
 | Required human review | 智能体贡献必须人工复核 | 写入贡献政策和 PR 模板 |
 
 > 设置变更应记录在 PR 或维护日志中。不要为了短期方便关闭 secret scanning push protection 或 Dependency Review。
