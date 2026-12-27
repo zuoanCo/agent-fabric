@@ -22,7 +22,7 @@
   "dependencies": {
     "@agent-fabric/control-plane": "workspace:*",
     "@agent-fabric/protocol": "workspace:*",
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.6.4",
     "drizzle-orm": "^0.45.4"
   }
 }
